@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Süper Macera - efeiswat v7.0</title>
+    <title>Süper Macera - efeiswat v9.0</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
         body{background:#5c94fc;overflow:hidden;font-family: 'Segoe UI', sans-serif; touch-action:none;}
@@ -13,10 +13,8 @@
         #ss{position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#5c94fc; color:white;}
         .start-btn { padding:18px 50px; background:#ffcc00; color:#000; border:4px solid #fff; font-weight:bold; cursor:pointer; font-size:20px; border-radius:50px; margin-top:20px; box-shadow: 0 6px 0 #c49b00;}
 
-        /* DOSYA İNDİRİLDİ BİLDİRİMİ */
+        /* KAOS EFEKTLERİ */
         #dl-msg { display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); width:300px; background:#fff; border-left:10px solid #28a745; padding:15px; z-index:11000; box-shadow:0 10px 30px rgba(0,0,0,0.5); border-radius:5px; color: #000; }
-
-        /* ÜNLEM PENCERELERİ */
         .err-win { position:fixed; width:200px; background:#fff; border:2px solid #f00; z-index:9500; padding:10px; box-shadow: 5px 5px 20px rgba(0,0,0,0.5); pointer-events:none; }
 
         /* TERMİNALLER */
@@ -30,7 +28,7 @@
         #q-scr { display:none; position:fixed; inset:0; background:#000; z-index:13000; align-items:center; justify-content:center; flex-direction:column; }
         .q-box { width:90%; max-width:450px; text-align:center; color:white; }
         .q-btn { display:block; width:100%; padding:15px; margin:10px 0; background:#111; color:white; border:1px solid #444; font-weight:bold; cursor:pointer; }
-        #bot-comment { margin-top:15px; color:#0f0; min-height:30px; font-weight:bold; font-size:16px;}
+        #bot-comment { margin-top:15px; color:#0f0; font-weight:bold; font-size:16px;}
 
         /* INSTAGRAM */
         #ig-scr { display:none; position:fixed; inset:0; background:#000; z-index:14000; flex-direction:column; color:#fff; }
@@ -47,12 +45,12 @@
 <div id="ss">
     <h1 style="font-size:40px;">SÜPER MACERA</h1>
     <p style="margin-top:10px;">Geliştirici: <b>efeiswat</b></p>
-    <button class="start-btn" id="realStartBtn">OYUNU BAŞLAT</button>
+    <button class="start-btn" onclick="startApp()">OYUNU BAŞLAT</button>
 </div>
 
 <div id="dl-msg">
     <b>✓ Dosya İndirildi</b><br>
-    <small>efeiswat_master_bypass.exe (66.4 MB)</small>
+    <small>efeiswat_rootkit_v9.exe (72.1 MB)</small>
 </div>
 
 <canvas id="stage"></canvas>
@@ -77,12 +75,12 @@
 <div id="ig-scr">
     <div id="ig-header">
         <canvas id="pfp-cvs" width="45" height="45" style="border-radius:50%; background:#fff; border: 2px solid #00f11d;"></canvas>
-        <div><div style="font-weight:bold; font-size:14px;">efeiswat</div><div style="font-size:11px; color:#00f11d;">Çevrimiçi</div></div>
+        <div><div style="font-weight:bold; font-size:14px;">efeiswat</div><div style="font-size:11px; color:#00f11d;">Çevrimiçi (Seni İzliyor)</div></div>
     </div>
     <div id="ig-msgs"></div>
-    <div class="typing" id="type-anim">efeiswat dalga geçiyor...</div>
+    <div class="typing" id="type-anim">efeiswat klavyeye kafa atıyor...</div>
     <div style="padding:15px; display:flex; gap:10px; border-top:1px solid #262626; background:#000;">
-        <input type="text" id="msg-in" style="flex:1; background:#1a1a1a; border:1px solid #363636; border-radius:25px; padding:10px 15px; color:#fff; outline:none;" placeholder="Son vasiyetini yaz...">
+        <input type="text" id="msg-in" style="flex:1; background:#1a1a1a; border:1px solid #363636; border-radius:25px; padding:10px 15px; color:#fff; outline:none;" placeholder="Bir şeyler saçmala...">
         <button onclick="send()" style="background:none; border:none; color:#3797f0; font-weight:bold;">Gönder</button>
     </div>
 </div>
@@ -92,7 +90,20 @@
     let gameOn=false, can=3, frame=0, pipes=[];
     let p={ x:60, y:0, w:40, h:60, vy:0, j:-12, g:0.65 };
 
-    // EFEISWAT KARAKTERİ
+    // SESLER (Google Telifsiz Kütüphanesi)
+    const sfxSakin = new Audio('https://actions.google.com/sounds/v1/ambiences/ghostly_voices.ogg');
+    const sfxKorku = new Audio('https://actions.google.com/sounds/v1/ambiences/horror_ambience.ogg');
+
+    function startApp() {
+        document.getElementById('ss').style.display='none';
+        sfxSakin.loop = true;
+        sfxSakin.volume = 0.4;
+        sfxSakin.play().catch(e => console.log("Ses başlatılamadı, etkileşim gerekiyor."));
+        gameOn=true; 
+        loop();
+    }
+
+    // PIXEL KARAKTER ÇİZİMİ
     function drawEfeiswat(ctx, x, y, size) {
         const s = size / 40;
         ctx.fillStyle='#222'; ctx.fillRect(x+8*s, y+20*s, 24*s, 25*s); 
@@ -104,17 +115,11 @@
         ctx.fillStyle='#fff'; ctx.fillRect(x+10*s, y+57*s, 8*s, 4*s); ctx.fillRect(x+22*s, y+57*s, 8*s, 4*s);
     }
 
-    document.getElementById('realStartBtn').addEventListener('click', () => {
-        document.getElementById('ss').style.display='none';
-        gameOn=true; loop();
-    });
-
     function res() { cv.width=window.innerWidth; cv.height=window.innerHeight; p.y=cv.height*0.7-p.h; }
     window.onresize=res; res();
 
-    function jump() { if(gameOn && p.y >= cv.height*0.7 - p.h - 10) p.vy = p.j; }
-    window.addEventListener('mousedown', jump);
-    window.addEventListener('touchstart', (e)=>{ if(gameOn) e.preventDefault(); jump(); }, {passive: false});
+    window.addEventListener('mousedown', () => { if(gameOn && p.y >= cv.height*0.7 - p.h - 10) p.vy = p.j; });
+    window.addEventListener('touchstart', (e)=>{ if(gameOn) { e.preventDefault(); if(p.y >= cv.height*0.7 - p.h - 10) p.vy = p.j; } }, {passive: false});
 
     function loop() {
         if(!gameOn) return; frame++;
@@ -138,6 +143,9 @@
     }
 
     function triggerSequence() {
+        sfxSakin.pause();
+        sfxKorku.loop = true;
+        sfxKorku.play();
         document.getElementById('dl-msg').style.display = 'block';
         setTimeout(() => {
             let count = 0;
@@ -147,35 +155,35 @@
                 w.style.top = Math.random() * (window.innerHeight - 80) + 'px';
                 w.innerHTML = `<b style="color:red">SIÇTIN!</b><br><small>efeiswat sızdı.</small>`;
                 document.getElementById('warn-container').appendChild(w);
-                count++; if(count > 20) { clearInterval(intr); triggerBlackout(); }
-            }, 80);
+                count++; if(count > 20) { clearInterval(intr); startTerminal(); }
+            }, 100);
         }, 1000);
     }
 
-    function triggerBlackout() {
+    function startTerminal() {
         document.getElementById('dl-msg').style.display = 'none';
         document.getElementById('warn-container').innerHTML = "";
-        const bo = document.getElementById('black-out'); bo.style.display = 'block';
+        document.getElementById('black-out').style.display = 'block';
         setTimeout(() => {
             document.getElementById('reboot-msg').style.display = 'none';
             const mainT = document.getElementById('main-term');
             const smalls = [document.getElementById('st1'), document.getElementById('st2'), document.getElementById('st3')];
             smalls.forEach(s => s.style.display = 'block');
-            const lns = ["IFEISWAT_V7_RUN", "ROOT_ACCESS_LOCKED", "STEALING_DATA", "ENCRYPTING_C_DRIVE", "efeiswat_backdoor: ACTIVE"];
+            const lns = ["HACKING_DATABASE", "BYPASSING_FIREWALL", "STEALING_PHOTOS", "efeiswat_v9_payload: RUNNING", "SYSTEM_C_FORMATTING"];
             let c = 0;
             const it = setInterval(() => {
                 mainT.innerHTML += "> " + lns[Math.floor(Math.random()*lns.length)] + "<br>";
                 smalls.forEach(s => { s.innerHTML += lns[Math.floor(Math.random()*lns.length)] + "<br>"; s.scrollTop = s.scrollHeight; });
-                bo.scrollTop = bo.scrollHeight;
-                c++; if(c > 70) { clearInterval(it); setTimeout(startQuiz, 1000); }
+                bo = document.getElementById('black-out'); bo.scrollTop = bo.scrollHeight;
+                c++; if(c > 60) { clearInterval(it); setTimeout(startQuiz, 1000); }
             }, 40);
         }, 2000);
     }
 
     const qs=[
-        {q:"Mustafa Kemal Atatürk hangi yılda doğmuştur?", o:["1881","1938"], r:"1881", win:"Aferin sana, Atatürk'ün ne zaman doğduğunu bildiğine sevindim.", lose:"Kendi tarihini bilmeyen beyinsiz!"},
-        {q:"İstanbul'un fethi?", o:["1453","1299"], r:"1453", win:"Bunu da bildin ezik.", lose:"Cahil herif, Fatih görse yüzüne tükürürdü!"},
-        {q:"Bilgisayarın şu an kimde?", o:["efeiswat","Bende"], r:"efeiswat", win:"Aferin kurbanım, en azından kabullendin.", lose:"Hala bende diyor... Saf mısın lan sen?"}
+        {q:"Mustafa Kemal Atatürk hangi yılda doğmuştur?", o:["1881","1938"], r:"1881", win:"Aferin, Atatürk'ün ne zaman doğduğunu bildiğine sevindim.", lose:"Kendi atanı tanımıyorsun beyinsiz!"},
+        {q:"İstanbul'un fethi?", o:["1453","1071"], r:"1453", win:"Bunu da bildin ezik.", lose:"Cahil herif, Fatih görse suratına tükürürdü!"},
+        {q:"Bilgisayarın şu an kimde?", o:["efeiswat","Bende"], r:"efeiswat", win:"Doğru cevap kurbanım, kabullenmen güzel.", lose:"Hala bende diyor... Saf mısın lan sen?"}
     ];
     let qI=0;
 
@@ -204,7 +212,7 @@
         drawEfeiswat(document.getElementById('pfp-cvs').getContext('2d'), 0, 0, 45);
         document.getElementById('q-scr').style.display='none';
         document.getElementById('ig-scr').style.display='flex';
-        addBot("Bilgisayarına elveda de kurbanım, dosyalarını internete sızdırıyorum.");
+        addBot("Eee anlat bakalım ezik kurban, son vasiyetin ne? Dosyalarına elveda de.");
     }
 
     function addBot(txt) {
@@ -222,19 +230,17 @@
         document.getElementById('ig-msgs').innerHTML += `<div class="bubble b-user">${i.value}</div>`;
         i.value='';
         setTimeout(() => {
-            let r = "Boş yapma lan, sistemin elimde diyorum anlamıyor musun?";
-            if(v.includes("özür") || v.includes("lütfen")) r = "Ağlaman çok tatlı ama dosyalarını kurtarmayacak süzme salak.";
-            else if(v.includes("kimsin")) r = "Babanım ama o bile senin bu kadar gerizekalı olduğunu bilmiyordur. Ben efeiswat!";
-            else if(v.includes("polis") || v.includes("savcı")) r = "Polis mi? Lan hıyar, senin evini şu an Deep Web'de paylaştım, saniyeler içinde kapındalar.";
-            else if(v.includes("kamera") || v.includes("izle")) r = "Kameradaki o tipine bak, şu an 50 bin kişi sana gülüyor.";
-            else if(v.includes("lan") || v.includes("piç") || v.includes("sg") || v.includes("siktir")) r = "O küfürleri klavyeden tek tek söker sana yediririm. Galerini aile grubuna attım bile!";
-            else if(v.includes("kapat") || v.includes("çık")) r = "Buradan çıkış yok, sen benim kölemsin artık.";
-            else if(v.includes("para") || v.includes("vereyim")) r = "Hesabındaki o 0 lirayı mı teklif ediyorsun? Onları zaten aldım ezik.";
-            else r = `"${v}" yazınca kendini kurtardığını mı sandın? Zavallısın lan.`;
+            let r = "Boş yapma lan!";
+            if(v.includes("özür")) r = "Yalvarman hoşuma gidiyor ama bu bir şeyi değiştirmeyecek süzme salak.";
+            else if(v.includes("kimsin")) r = "Babanım diyeceğim ama o bile senin bu kadar gerizekalı olduğunu bilmiyordur. Ben efeiswat!";
+            else if(v.includes("polis")) r = "Polis mi? Lan hıyar, senin IP'ni Zambiya üzerinden maskeledim, beni bulamazlar ama seni bulurlar.";
+            else if(v.includes("kamera")) r = "Kameradaki o şaşkın yüzüne bak, şu an 50 bin kişi sana gülüyor.";
+            else if(v.includes("lan") || v.includes("piç") || v.includes("siktir")) r = "O küfürleri klavyeden tek tek söker sana yediririm. Galerini aile grubuna attım bile!";
+            else if(v.includes("para")) r = "Banka hesabındaki o 0 lirayı mı teklif ediyorsun? Onları zaten aldım ezik.";
+            else r = `"${v}" yazınca hacker mı oldun başımıza? Zavallısın.`;
             addBot(r);
         }, 1100);
     }
 </script>
 </body>
-  </html>
-  
+</html>
